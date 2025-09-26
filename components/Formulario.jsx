@@ -48,10 +48,19 @@ export default function Formulario() {
   const [cepError, setCepError] = useState("");
 
   const [endereco, setEndereco] = useState("");
+  const [enderecoError, setEnderecoError] = useState("");
+
   const [numero, setNumero] = useState("");
+  const [numeroError, setNumeroError] = useState("");
+
   const [complemento, setComplemento] = useState("");
+
   const [cidade, setCidade] = useState("");
+  const [cidadeError, setCidadeError] = useState("");
+
   const [estado, setEstado] = useState("");
+  const [estadoError, setEstadoError] = useState("");
+
 
   const [email, setEmail] = useState("");
   const [emailError, setEmailError] = useState("");
@@ -67,18 +76,18 @@ export default function Formulario() {
     const partes = dataNascimento.split("/");
     if (partes.length !== 3) return null;
     const dia = parseInt(partes[0]);
-    const mes = parseInt(partes[1]) - 1; 
+    const mes = parseInt(partes[1]) - 1;
     const ano = parseInt(partes[2]);
     const nascimento = new Date(ano, mes, dia);
     if (isNaN(nascimento.getTime())) return null;
-  
+
     const hoje = new Date();
     let idade = hoje.getFullYear() - ano;
     const m = hoje.getMonth() - mes;
     if (m < 0 || (m === 0 && hoje.getDate() < dia)) idade--;
     return idade;
   };
-  
+
 
   const idade = calcularIdade();
 
@@ -99,11 +108,11 @@ export default function Formulario() {
 
   function validarCPF(cpf) {
     cpf = cpf.replace(/[^\d]+/g, "");
-  
+
     if (cpf.length !== 11) return false;
-  
+
     if (/^(\d)\1{10}$/.test(cpf)) return false;
-  
+
     let soma = 0;
     for (let i = 0; i < 9; i++) {
       soma += parseInt(cpf.charAt(i)) * (10 - i);
@@ -111,7 +120,7 @@ export default function Formulario() {
     let resto = (soma * 10) % 11;
     if (resto === 10) resto = 0;
     if (resto !== parseInt(cpf.charAt(9))) return false;
-  
+
     soma = 0;
     for (let i = 0; i < 10; i++) {
       soma += parseInt(cpf.charAt(i)) * (11 - i);
@@ -119,10 +128,10 @@ export default function Formulario() {
     resto = (soma * 10) % 11;
     if (resto === 10) resto = 0;
     if (resto !== parseInt(cpf.charAt(10))) return false;
-  
+
     return true;
   }
-  
+
   const validarTelefone = (text) => {
     setTelefone(text);
     const regex = /^\(\d{2}\)\s\d{4}-\d{4}$/;
@@ -142,6 +151,30 @@ export default function Formulario() {
     const regex = /^\d{5}-\d{3}$/;
     if (!regex.test(text)) setCepError("Formato: 12345-678");
     else setCepError("");
+  };
+
+  const validarEndereco = (text) => {
+    setEndereco(text);
+    if (!text.trim()) setEnderecoError("Endereço é obrigatório");
+    else setEnderecoError("");
+  };
+
+  const validarNumero = (text) => {
+    setNumero(text);
+    if (!text.trim()) setNumeroError("Número é obrigatório");
+    else setNumeroError("");
+  };
+
+  const validarCidade = (text) => {
+    setCidade(text);
+    if (!text.trim()) setCidadeError("Cidade é obrigatória");
+    else setCidadeError("");
+  };
+
+  const validarEstado = (text) => {
+    setEstado(text);
+    if (!text.trim()) setEstadoError("Estado é obrigatório");
+    else setEstadoError("");
   };
 
   const validarEmail = (text) => {
@@ -178,10 +211,27 @@ export default function Formulario() {
   };
 
   const handleSubmit = () => {
+    validarNome(nome);
+    validarData(dataNascimento);
+    setCpf(cpf);
+    if (!validarCPF(cpf)) setCpfError("CPF inválido");
+    validarTelefone(telefone);
+    validarCelular(celular);
+    validarCep(cep);
+    validarEmail(email);
+    validarSenha(senha);
+    validarConfirmarSenha(confirmarSenha);
+    validarNomePai(nomePai);
+    validarNomeMae(nomeMae);
+    validarEndereco(endereco);
+    validarNumero(numero);
+    validarCidade(cidade);
+    validarEstado(estado);
+
     if (
       nomeError || dataError || cpfError || telefoneError || celularError ||
       cepError || emailError || senhaError || confirmarSenhaError ||
-      nomePaiError || nomeMaeError
+      nomePaiError || nomeMaeError || enderecoError || numeroError || cidadeError || estadoError
     ) {
       Alert.alert("Erro", "Verifique os campos inválidos!");
       return;
@@ -193,6 +243,39 @@ export default function Formulario() {
       nomePai, nomeMae, cep, endereco, numero, complemento,
       cidade, estado, email
     });
+
+    setNome("");
+    setDataNascimento("");
+    setCpf("");
+    setTelefone("");
+    setCelular("");
+    setNomePai("");
+    setNomeMae("");
+    setCep("");
+    setEndereco("");
+    setNumero("");
+    setComplemento("");
+    setCidade("");
+    setEstado("");
+    setEmail("");
+    setSenha("");
+    setConfirmarSenha("");
+
+    setNomeError("");
+    setDataError("");
+    setCpfError("");
+    setTelefoneError("");
+    setCelularError("");
+    setNomePaiError("");
+    setNomeMaeError("");
+    setCepError("");
+    setEnderecoError("");
+    setNumeroError("");
+    setCidadeError("");
+    setEstadoError("");
+    setEmailError("");
+    setSenhaError("");
+    setConfirmarSenhaError("");
   };
 
   return (
@@ -218,16 +301,16 @@ export default function Formulario() {
         {dataError ? <Text style={globalStyles.errorText}>{dataError}</Text> : null}
 
         <TextInput
-  style={[globalStyles.input, cpfError && globalStyles.inputError]}
-  placeholder="CPF"
-  value={cpf}
-  onChangeText={(text) => {
-    setCpf(text);
-    if (!validarCPF(text)) setCpfError("CPF inválido");
-    else setCpfError("");
-  }}
-/>
-{cpfError ? <Text style={globalStyles.errorText}>{cpfError}</Text> : null}
+          style={[globalStyles.input, cpfError && globalStyles.inputError]}
+          placeholder="CPF"
+          value={cpf}
+          onChangeText={(text) => {
+            setCpf(text);
+            if (!validarCPF(text)) setCpfError("CPF inválido");
+            else setCpfError("");
+          }}
+        />
+        {cpfError ? <Text style={globalStyles.errorText}>{cpfError}</Text> : null}
 
         <TextInput
           style={[globalStyles.input, telefoneError && globalStyles.inputError]}
@@ -276,11 +359,37 @@ export default function Formulario() {
         />
         {cepError ? <Text style={globalStyles.errorText}>{cepError}</Text> : null}
 
-        <TextInput style={globalStyles.input} placeholder="Endereço" value={endereco} onChangeText={setEndereco} />
-        <TextInput style={globalStyles.input} placeholder="Número" value={numero} onChangeText={setNumero} />
-        <TextInput style={globalStyles.input} placeholder="Complemento (opcional)" value={complemento} onChangeText={setComplemento} />
-        <TextInput style={globalStyles.input} placeholder="Cidade" value={cidade} onChangeText={setCidade} />
-        <TextInput style={globalStyles.input} placeholder="Estado" value={estado} onChangeText={setEstado} />
+        <TextInput
+          style={[globalStyles.input, enderecoError && globalStyles.inputError]}
+          placeholder="Endereço"
+          value={endereco}
+          onChangeText={validarEndereco}
+        />
+        {enderecoError ? <Text style={globalStyles.errorText}>{enderecoError}</Text> : null}
+
+        <TextInput
+          style={[globalStyles.input, numeroError && globalStyles.inputError]}
+          placeholder="Número"
+          value={numero}
+          onChangeText={validarNumero}
+        />
+        {numeroError ? <Text style={globalStyles.errorText}>{numeroError}</Text> : null}
+
+        <TextInput
+          style={[globalStyles.input, cidadeError && globalStyles.inputError]}
+          placeholder="Cidade"
+          value={cidade}
+          onChangeText={validarCidade}
+        />
+        {cidadeError ? <Text style={globalStyles.errorText}>{cidadeError}</Text> : null}
+
+        <TextInput
+          style={[globalStyles.input, estadoError && globalStyles.inputError]}
+          placeholder="Estado"
+          value={estado}
+          onChangeText={validarEstado}
+        />
+        {estadoError ? <Text style={globalStyles.errorText}>{estadoError}</Text> : null}
 
         <Text style={globalStyles.sectionTitle}>Informações da Conta</Text>
         <TextInput
